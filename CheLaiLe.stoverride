@@ -1,31 +1,46 @@
 name: '车来了 去广告'
-desc: '车来了客户端广告接口及穿山甲、百度、优告广告 SDK 请求纯声明式 404 拦截，需 MitM。'
+desc: '纯广告与追踪域名规则层 REJECT（免 MitM），车来了共域接口修复 .net.cn 匹配并按路径 404 拦截。'
 openUrl: 'https://apps.apple.com/app/id519661118'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/buschelaile.png'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-12-04'
-version: '2.0.0'
+date: '2026-12-23'
+version: '2.1.0'
+
+rules:
+  # 优告（SSP 广告列表 / SDK / 竞价回传 / 埋点）
+  - DOMAIN,ssp.yg84.com,REJECT
+  - DOMAIN,adx.yg84.com,REJECT
+  - DOMAIN,ctrace.yg84.com,REJECT
+  # 穿山甲（补全 -b 备用域名，覆盖 stats/batch 与 get_ads）
+  - DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
+  - DOMAIN,api-access.pangolin-sdk-toutiao1.com,REJECT
+  - DOMAIN,api-access.pangolin-sdk-toutiao-b.com,REJECT
+  # 百度百青藤（广告请求 / 日志 / 预加载）
+  - DOMAIN,mobads.baidu.com,REJECT
+  - DOMAIN,mobads-logs.baidu.com,REJECT
+  - DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT
+  # 腾讯优量汇 GDT（拉取 / 赢价上报 / 资源与素材）
+  - DOMAIN,mi.gdt.qq.com,REJECT
+  - DOMAIN,v2mi.gdt.qq.com,REJECT
+  - DOMAIN,win.gdt.qq.com,REJECT
+  - DOMAIN,qzs.gdtimg.com,REJECT
+  - DOMAIN,pgdt.ugdtimg.com,REJECT
+  # 车来了广告分析上报
+  - DOMAIN,atrace.chelaile.net.cn,REJECT
 
 http:
+  # 仅对与正常公交/天气业务共用的域名开启 MitM，降低开销
   mitm:
-    - 'ad.chelaile.net.cn'
-    - 'atrace.chelaile.net.cn'
     - 'api.chelaile.net.cn'
     - 'cdn.api.chelaile.net.cn'
     - 'cdn.api.chelaileapp.cn'
     - 'web.chelaile.net.cn'
     - 'cdn.*.chelaileapp.cn'
-    - 'adx.yg84.com'
-    - 'mobads.baidu.com'
-    - 'api-access.pangolin-sdk-toutiao.com'
-    - 'api-access.pangolin-sdk-toutiao1.com'
 
   mock:
-    - match: '^https?://[^/]*chelaile(?:app)?\.cn/(?:adpub/|goocity/(?:advert|flowPos/home)|feserver/vip-page/images/)'
-      status-code: 404
-      base64: ''
-    - match: '^https?://(?:api-access\.pangolin-sdk-toutiao1?\.com/api/ad/union/sdk/|adx\.yg84\.com/sdk/ad/|mobads\.baidu\.com/)'
+    # 修复原版漏掉 .net.cn 的问题，并补上信息流运营位接口
+    - match: '^https?://[^/]*chelaile(?:app)?\.(?:net\.)?cn/(?:adpub/|goocity/(?:advert|flowPos/home)|feserver/vip-page/images/|api/operative_position/infoflow/getInfo)'
       status-code: 404
       base64: ''
